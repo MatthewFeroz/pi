@@ -418,6 +418,31 @@ describe("totalTokens field", () => {
 	});
 
 	// =========================================================================
+	// Merge Gateway
+	// =========================================================================
+
+	describe.skipIf(!process.env.MERGE_GATEWAY_API_KEY)("Merge Gateway", () => {
+		it(
+			"openai/gpt-4.1-mini - should return totalTokens equal to sum of components",
+			{ retry: 3, timeout: 60000 },
+			async () => {
+				const llm = getModel("merge-gateway", "openai/gpt-4.1-mini");
+
+				console.log(`\nMerge Gateway / ${llm.id}:`);
+				const { first, second } = await testTotalTokensWithCache(llm, {
+					apiKey: process.env.MERGE_GATEWAY_API_KEY,
+				});
+
+				logUsage("First request", first);
+				logUsage("Second request", second);
+
+				assertTotalTokensEqualsComponents(first);
+				assertTotalTokensEqualsComponents(second);
+			},
+		);
+	});
+
+	// =========================================================================
 	// z.ai
 	// =========================================================================
 

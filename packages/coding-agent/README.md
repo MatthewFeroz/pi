@@ -118,6 +118,7 @@ For each built-in provider, pi maintains a list of tool-capable models. Configur
 - Cerebras
 - Cloudflare AI Gateway
 - Cloudflare Workers AI
+- Merge Gateway
 - xAI
 - OpenRouter
 - Vercel AI Gateway
@@ -135,6 +136,15 @@ For each built-in provider, pi maintains a list of tool-capable models. Configur
 - Xiaomi MiMo Token Plan (China)
 - Xiaomi MiMo Token Plan (Amsterdam)
 - Xiaomi MiMo Token Plan (Singapore)
+
+For Merge Gateway, export its API key and select either a fully qualified model ID or the routing-policy sentinel:
+
+```bash
+export MERGE_GATEWAY_API_KEY=...
+pi --provider merge-gateway --model anthropic/claude-sonnet-4-6
+# Or delegate model selection to your configured default routing policy:
+pi --provider merge-gateway --model default_routing
+```
 
 Pi also supports the llama.cpp router server. Configure it with `/login llama.cpp`, manage downloads and loaded models with `/llama`, then select a loaded model with `/model`. See [docs/llama-cpp.md](docs/llama-cpp.md) for setup and usage.
 

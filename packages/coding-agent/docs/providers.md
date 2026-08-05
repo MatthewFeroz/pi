@@ -81,6 +81,7 @@ pi
 | Cerebras | `CEREBRAS_API_KEY` | `cerebras` |
 | Cloudflare AI Gateway | `CLOUDFLARE_API_KEY` (+ `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_GATEWAY_ID`) | `cloudflare-ai-gateway` |
 | Cloudflare Workers AI | `CLOUDFLARE_API_KEY` (+ `CLOUDFLARE_ACCOUNT_ID`) | `cloudflare-workers-ai` |
+| Merge Gateway | `MERGE_GATEWAY_API_KEY` | `merge-gateway` |
 | xAI | `XAI_API_KEY` | `xai` |
 | OpenRouter | `OPENROUTER_API_KEY` | `openrouter` |
 | Vercel AI Gateway | `AI_GATEWAY_API_KEY` | `vercel-ai-gateway` |
@@ -105,6 +106,17 @@ pi
 
 Reference for environment variables and `auth.json` keys: [`const envMap`](https://github.com/earendil-works/pi-mono/blob/main/packages/ai/src/env-api-keys.ts) in [`packages/ai/src/env-api-keys.ts`](https://github.com/earendil-works/pi-mono/blob/main/packages/ai/src/env-api-keys.ts).
 
+#### Merge Gateway
+
+Merge Gateway is built in and uses `https://api-gateway.merge.dev/v1/openai`. Its model IDs use `provider/model` form, so one provider entry exposes OpenAI, Anthropic, Google, and other Gateway-backed families:
+
+```bash
+export MERGE_GATEWAY_API_KEY=...
+pi --provider merge-gateway --model openai/gpt-4.1-mini
+```
+
+Use `--model default_routing` to delegate provider and model selection to the organization default routing policy. A default policy must be configured for that sentinel to work. Merge Gateway accepts normalized reasoning effort, for example `--thinking high`, and translates it after resolving the execution route.
+
 #### Auth File
 
 Store credentials in `~/.pi/agent/auth.json`:
@@ -120,6 +132,7 @@ Store credentials in `~/.pi/agent/auth.json`:
   "opencode": { "type": "api_key", "key": "..." },
   "opencode-go": { "type": "api_key", "key": "..." },
   "together": { "type": "api_key", "key": "..." },
+  "merge-gateway": { "type": "api_key", "key": "$MERGE_GATEWAY_API_KEY" },
   "qwen-token-plan":  { "type": "api_key", "key": "sk-sp-..." },
   "qwen-token-plan-cn": { "type": "api_key", "key": "sk-sp-..." },
   "xiaomi": { "type": "api_key", "key": "..." },

@@ -1185,6 +1185,64 @@ function processBasetenModels(provider: ModelsDevProvider | undefined): Model<Ap
 	return models;
 }
 
+function processMergeGatewayModels(provider: ModelsDevProvider | undefined): Model<Api>[] {
+	const baseUrl = "https://api-gateway.merge.dev/v1/openai";
+	const compat: OpenAIResponsesCompat = { supportsLongCacheRetention: false };
+	const models: Model<Api>[] = [];
+
+	for (const [modelId, model] of Object.entries(provider?.models ?? {})) {
+		if (model.tool_call !== true) continue;
+		if (model.status === "deprecated") continue;
+		const thinkingLevelMap =
+			model.reasoning === true ? getEffortThinkingLevelMap(model.reasoning_options ?? []) : undefined;
+
+		models.push({
+			id: modelId,
+			name: model.name || modelId,
+			api: "openai-responses",
+			provider: "merge-gateway",
+			baseUrl,
+			// Only expose selectable reasoning when the catalog declares accepted effort values.
+			// Otherwise Pi's generic defaults would advertise levels Gateway cannot verify for the route.
+			reasoning: thinkingLevelMap !== undefined,
+			...(thinkingLevelMap ? { thinkingLevelMap } : {}),
+			input: model.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
+			cost: getModelsDevCost(model.cost),
+			compat,
+			contextWindow: model.limit?.context || 4096,
+			maxTokens: model.limit?.output || 4096,
+		});
+	}
+
+	if (!models.some((model) => model.id === "default_routing")) {
+		// The routed model is only known after dispatch, so static pricing cannot be calculated here.
+		models.push({
+			id: "default_routing",
+			name: "Default Routing",
+			api: "openai-responses",
+			provider: "merge-gateway",
+			baseUrl,
+			reasoning: true,
+			thinkingLevelMap: {
+				off: "none",
+				minimal: null,
+				low: "low",
+				medium: "medium",
+				high: "high",
+				xhigh: null,
+				max: null,
+			},
+			input: ["text", "image"],
+			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+			compat,
+			contextWindow: 128000,
+			maxTokens: 16384,
+		});
+	}
+
+	return models;
+}
+
 async function loadModelsDevData(): Promise<Model<any>[]> {
 	try {
 		console.log("Fetching models from models.dev API...");
@@ -1744,6 +1802,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 		}
 
 		models.push(...processBasetenModels(data.baseten));
+		models.push(...processMergeGatewayModels(data["merge-gateway"]));
 
 		// Process OpenCode models (Zen and Go)
 		// API mapping based on provider.npm field:

@@ -811,6 +811,57 @@ describe("Generate E2E Tests", () => {
 		});
 	});
 
+	describe.skipIf(!process.env.MERGE_GATEWAY_API_KEY)(
+		"Merge Gateway Provider (GPT-4.1 Mini via OpenAI Responses)",
+		() => {
+			const llm = getModel("merge-gateway", "openai/gpt-4.1-mini");
+
+			it("should complete basic text generation", { retry: 3 }, async () => {
+				await basicTextGeneration(llm);
+			});
+
+			it("should handle tool calling", { retry: 3 }, async () => {
+				await handleToolCall(llm);
+			});
+
+			it("should handle streaming", { retry: 3 }, async () => {
+				await handleStreaming(llm);
+			});
+
+			it("should handle multi-turn with tools", { retry: 3 }, async () => {
+				await multiTurn(llm);
+			});
+
+			it("should handle image input", { retry: 3 }, async () => {
+				await handleImage(llm);
+			});
+		},
+	);
+
+	describe.skipIf(!process.env.MERGE_GATEWAY_API_KEY)(
+		"Merge Gateway Provider (Claude Sonnet 4.6 via OpenAI Responses)",
+		() => {
+			const llm = getModel("merge-gateway", "anthropic/claude-sonnet-4-6");
+			const thinkingOptions = { reasoningEffort: "high" } satisfies StreamOptionsWithExtras;
+
+			it("should complete basic text generation", { retry: 3 }, async () => {
+				await basicTextGeneration(llm);
+			});
+
+			it("should handle tool calling", { retry: 3 }, async () => {
+				await handleToolCall(llm);
+			});
+
+			it("should handle streaming", { retry: 3 }, async () => {
+				await handleStreaming(llm);
+			});
+
+			it("should handle normalized reasoning effort", { retry: 3 }, async () => {
+				await handleThinking(llm, thinkingOptions);
+			});
+		},
+	);
+
 	describe.skipIf(!process.env.NVIDIA_API_KEY)("NVIDIA NIM Provider (Nemotron 3 Super via OpenAI Completions)", () => {
 		const llm = getModel("nvidia", "nvidia/nemotron-3-super-120b-a12b");
 

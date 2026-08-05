@@ -206,6 +206,14 @@ describe("Tool Call Without Result Tests", () => {
 		});
 	});
 
+	describe.skipIf(!process.env.MERGE_GATEWAY_API_KEY)("Merge Gateway Provider", () => {
+		const model = getModel("merge-gateway", "openai/gpt-4.1-mini");
+
+		it("should filter out tool calls without corresponding tool results", { retry: 3, timeout: 30000 }, async () => {
+			await testToolCallWithoutResult(model);
+		});
+	});
+
 	describe.skipIf(!process.env.ZAI_API_KEY)("zAI Provider", () => {
 		const model = getModel("zai", "glm-5.2");
 

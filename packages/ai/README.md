@@ -70,6 +70,7 @@ Unified LLM API with provider collections, automatic auth resolution, token and 
 - **Cerebras**
 - **Cloudflare AI Gateway**
 - **Cloudflare Workers AI**
+- **Merge Gateway**
 - **xAI**
 - **OpenRouter**
 - **Vercel AI Gateway**
@@ -424,6 +425,7 @@ Built-in providers resolve these env vars (Node.js; in browsers pass `apiKey` ex
 | Cerebras | `CEREBRAS_API_KEY` |
 | Cloudflare AI Gateway | `CLOUDFLARE_API_KEY` + `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_GATEWAY_ID` |
 | Cloudflare Workers AI | `CLOUDFLARE_API_KEY` + `CLOUDFLARE_ACCOUNT_ID` |
+| Merge Gateway | `MERGE_GATEWAY_API_KEY` |
 | xAI | `XAI_API_KEY` |
 | Fireworks | `FIREWORKS_API_KEY` |
 | Together AI | `TOGETHER_API_KEY` |
@@ -447,6 +449,8 @@ Built-in providers resolve these env vars (Node.js; in browsers pass `apiKey` ex
 | GitHub Copilot | `COPILOT_GITHUB_TOKEN` |
 
 Amazon Bedrock resolves ambient AWS credentials (`AWS_PROFILE`, access key pairs, `AWS_BEARER_TOKEN_BEDROCK`, ECS task roles, web identity tokens); its provider-owned login flow supports bearer tokens, AWS profiles, and the existing credential chain. Vertex AI resolves either an explicit key or gcloud Application Default Credentials plus project/location, with a provider-owned login flow for API keys, ADC, and service-account files.
+
+Merge Gateway uses its OpenAI-compatible Responses endpoint and keeps fully qualified `provider/model` IDs, such as `openai/gpt-4.1-mini` and `anthropic/claude-sonnet-4-6`. Models with declared effort support send the normalized Responses field `reasoning.effort`; Pi does not advertise unverified per-model effort choices. Select `default_routing` to hand model selection to the configured default routing policy. That sentinel exposes the portable `low`, `medium`, and `high` levels, which Gateway translates after resolving the execution route; Gateway rejects the sentinel when no policy applies. Because its target model is unknown before dispatch, Pi reports zero estimated local cost for `default_routing`; use Merge Gateway's usage data for the actual cost.
 
 ## Tools
 

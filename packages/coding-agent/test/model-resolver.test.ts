@@ -707,8 +707,9 @@ describe("default model selection", () => {
 		expect(defaultModelPerProvider["ant-ling"]).toBe("Ring-2.6-1T");
 	});
 
-	test("ai-gateway default tracks current model", () => {
+	test("gateway defaults track current models", () => {
 		expect(defaultModelPerProvider["vercel-ai-gateway"]).toBe("zai/glm-5.1");
+		expect(defaultModelPerProvider["merge-gateway"]).toBe("anthropic/claude-sonnet-4-6");
 	});
 
 	test("findInitialModel accepts explicit provider custom model ids", async () => {
