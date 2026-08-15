@@ -1,0 +1,30 @@
+---
+title: "Theme CLI Override"
+description: "Guide to overriding the active theme for a single session using the --use-theme CLI flag."
+---
+
+# Theme CLI Override
+
+You can override the configured theme for a single `pi` session using the `--use-theme` command-line flag. This setting applies only to the current process run and is not persisted to your global or project `settings.json` file.
+
+## Usage
+
+### Single Theme
+Pass the theme name directly:
+
+```bash
+pi --use-theme dark
+```
+
+### Appearance-based Themes
+Specify light and dark variants using the `light/dark` format:
+
+```bash
+pi --use-theme dayowl/nightowl
+```
+
+## Session Behavior
+
+- The override takes precedence over persisted theme settings on startup.
+- The active override will be reflected in `/settings` during the session.
+- If you change the theme inside the session (for example, via `/settings`), the CLI override is discarded and the newly selected theme takes effect.
